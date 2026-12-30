@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FloodCare | Relief Centres</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="style.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+    #reliefMap {
+        height: 500px;
+        width: 100%;
+        border-radius: 12px;
+        z-index: 1;
+    }
+    .centre-card {
+        border-radius: 12px;
+    }
+</style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-success shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="index.html">
+            <i class="bi bi-heart-fill me-2"></i>FloodCare
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                <li class="nav-item">
+                    <a class="nav-link" href="index.html">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="about.html">About</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active fw-semibold" href="relief_centres.html">Relief Centres</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="login.html">Login</a>
+                </li>
+                <li class="nav-item">
+                    <a class="btn btn-light btn-sm text-success fw-semibold px-3" href="register.html">Register</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main>
+<div class="container py-5">
+
+    <h1 class="mb-2">Relief Centres</h1>
+
+    <p class="text-muted mb-4">
+        Find nearby food donation and collection centres
+        through the FloodCare interactive map.
+    </p>
+
+    <div class="alert alert-info">
+        Find a relief centre where you can deliver food donations or collect food assistance.
+    </div>
+
+    <div id="reliefMap"></div>
+
+    <h3 class="mt-5 mb-3">Available Centres</h3>
+
+    <div class="row g-3" id="centresList"></div>
+
+</div>
+</main>
+
+<footer class="bg-dark text-white py-4 mt-auto">
+    <div class="container text-center">
+        <p class="mb-1 fw-semibold">FloodCare</p>
+        <p class="small text-secondary mb-0">&copy; 2026 FloodCare. Supporting SDG 2: Zero Hunger.</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// Sample data (replace with real database data when connected to backend)
+const centres = [];
+
+// Initialise map centered at Kuantan / Pahang coordinates from original code
+const map = L.map('reliefMap').setView([3.8077, 103.3260], 12);
+
+// OpenStreetMap tiles
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors',
+    maxZoom: 19
+}).addTo(map);
+
+const centresList = document.getElementById('centresList');
+
+if (centres.length > 0) {
+    centres.forEach(function(centre) {
+        const marker = L.marker([
+            parseFloat(centre.latitude),
+            parseFloat(centre.longitude)
+        ]).addTo(map);
+
+        marker.bindPopup(`
+            <strong>${escapeHTML(centre.centre_name)}</strong><br>
+            ${escapeHTML(centre.address)}<br>
+            <strong>Type:</strong> ${escapeHTML(centre.centre_type)}
+        `);
+
+        const col = document.createElement('div');
+        col.className = 'col-md-6';
+        col.innerHTML = `
+            <div class="card centre-card shadow-sm h-100">
+                <div class="card-body">
+                    <h5>${escapeHTML(centre.centre_name)}</h5>
+                    <p>${escapeHTML(centre.address)}</p>
+                    <p><strong>Centre Type:</strong> ${escapeHTML(centre.centre_type)}</p>
+                    <p><strong>Operating Hours:</strong> ${escapeHTML(centre.operating_hours ?? 'Not provided')}</p>
+                    <button class="btn btn-primary btn-sm" onclick="showCentre(${parseFloat(centre.latitude)}, ${parseFloat(centre.longitude)})">
+                        View on Map
+                    </button>
+                </div>
+            </div>
+        `;
+        centresList.appendChild(col);
+    });
+} else {
+    centresList.innerHTML = '<p>No approved relief centres are available yet.</p>';
+}
+
+function showCentre(latitude, longitude) {
+    map.setView([latitude, longitude], 16);
+}
+
+function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, function(char) {
+        return {
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;'
+        }[char];
+    });
+}
+</script>
+</body>
+</html>
